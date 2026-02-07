@@ -41,13 +41,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     final bookingState = ref.watch(bookingNotifierProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Payment'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: _isProcessing || _isSuccess ? null : () => context.pop(),
-        ),
-      ),
+      appBar: AppBar(),
       body: Stack(
         children: [
           Column(
@@ -135,24 +129,24 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       case BookTicketSuccess(ticket: final ticket):
         ref.read(currentTicketProvider.notifier).state = ticket;
         ref.read(paymentConfirmedProvider.notifier).state = true;
-        
+
         // Refresh the tickets list to show updated availability and new ticket
         ref.read(ticketRefreshProvider.notifier).state++;
-        
+
         setState(() {
           _isProcessing = false;
           _isSuccess = true;
         });
-        
+
         _confettiController.play();
-        
+
         // Navigate to ticket screen after animation
         await Future.delayed(const Duration(seconds: 2));
         if (mounted) {
           context.go('${RouteNames.ticket}/${ticket.bookingId}');
         }
         break;
-        
+
       case BookTicketError(failure: final failure):
         setState(() => _isProcessing = false);
         if (mounted) {
